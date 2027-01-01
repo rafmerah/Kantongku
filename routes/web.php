@@ -6,6 +6,7 @@ use App\Http\Controllers\DompetController;
 use App\Http\Controllers\ExpenseChatController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LaporanController;
 
 require __DIR__ . '/auth.php';
 
@@ -13,7 +14,8 @@ require __DIR__ . '/auth.php';
 Route::middleware('auth')->group(function () {
     Route::get('/', [ExpenseChatController::class, 'index'])->name('kantongku');
     Route::get('/kantongku', [ExpenseChatController::class, 'index']);
-
+Route::get('/pengeluaran/ekspor-csv', [LaporanController::class, 'exportCsv'])->name('pengeluaran.ekspor-csv');
+    Route::get('/pengeluaran/laporan', [LaporanController::class, 'cetak'])->name('pengeluaran.laporan');
     Route::post('/pengeluaran/chat', [ExpenseChatController::class, 'store'])
         ->middleware('throttle:ai-parser')
         ->name('pengeluaran.chat');

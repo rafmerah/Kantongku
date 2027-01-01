@@ -127,25 +127,31 @@ class TransaksiFondasiTest extends TestCase
 
         Http::fake([
             'generativelanguage.googleapis.com/*' => Http::response([
-                'candidates' => [[
-                    'content' => [
-                        'parts' => [[
-                            'text' => json_encode([
-                                'transaksi' => [[
-                                    'tipe' => 'keluar',
-                                    'item' => 'Belanja Indomaret',
-                                    'nominal' => 42500,
-                                    'kategori' => 'makanan',
-                                    'dompet' => 'Rekening Bank',
-                                    'dompet_tujuan' => null,
-                                    'tanggal' => '2026-12-30',
-                                ]],
-                                'perlu_konfirmasi' => false,
-                                'catatan' => null,
-                            ]),
-                        ]],
-                    ],
-                ]],
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => json_encode([
+                                        'transaksi' => [
+                                            [
+                                                'tipe' => 'keluar',
+                                                'item' => 'Belanja Indomaret',
+                                                'nominal' => 42500,
+                                                'kategori' => 'makanan',
+                                                'dompet' => 'Rekening Bank',
+                                                'dompet_tujuan' => null,
+                                                'tanggal' => '2026-12-30',
+                                            ]
+                                        ],
+                                        'perlu_konfirmasi' => false,
+                                        'catatan' => null,
+                                    ]),
+                                ]
+                            ],
+                        ],
+                    ]
+                ],
             ], 200),
         ]);
 
@@ -186,13 +192,17 @@ class TransaksiFondasiTest extends TestCase
 
         Http::fake([
             'generativelanguage.googleapis.com/*' => Http::response([
-                'candidates' => [[
-                    'content' => [
-                        'parts' => [[
-                            'text' => 'Pengeluaran terbesar bulan ini ada di kategori **makanan** sebesar **Rp 75.000**.',
-                        ]],
-                    ],
-                ]],
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => 'Pengeluaran terbesar bulan ini ada di kategori **makanan** sebesar **Rp 75.000**.',
+                                ]
+                            ],
+                        ],
+                    ]
+                ],
             ], 200),
         ]);
 
@@ -256,25 +266,31 @@ class TransaksiFondasiTest extends TestCase
 
         Http::fake([
             'generativelanguage.googleapis.com/*' => Http::response([
-                'candidates' => [[
-                    'content' => [
-                        'parts' => [[
-                            'text' => json_encode([
-                                'transaksi' => [[
-                                    'tipe' => 'keluar',
-                                    'item' => 'Es teh',
-                                    'nominal' => 4000,
-                                    'kategori' => 'jajan_kopi',
-                                    'dompet' => 'Tunai',
-                                    'dompet_tujuan' => null,
-                                    'tanggal' => '2026-12-30',
-                                ]],
-                                'perlu_konfirmasi' => false,
-                                'catatan' => null,
-                            ]),
-                        ]],
-                    ],
-                ]],
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => json_encode([
+                                        'transaksi' => [
+                                            [
+                                                'tipe' => 'keluar',
+                                                'item' => 'Es teh',
+                                                'nominal' => 4000,
+                                                'kategori' => 'jajan_kopi',
+                                                'dompet' => 'Tunai',
+                                                'dompet_tujuan' => null,
+                                                'tanggal' => '2026-12-30',
+                                            ]
+                                        ],
+                                        'perlu_konfirmasi' => false,
+                                        'catatan' => null,
+                                    ]),
+                                ]
+                            ],
+                        ],
+                    ]
+                ],
             ], 200),
         ]);
 
@@ -286,5 +302,43 @@ class TransaksiFondasiTest extends TestCase
         }
 
         $this->postJson('/pengeluaran/chat', ['pesan' => 'es teh 4rb'])->assertStatus(429);
+    }
+
+    public function test_ekspor_csv_dan_halaman_laporan_sesuai_filter(): void
+    {
+        $user = User::create(['name' => 'Rafa Alifky', 'email' => 'rafa@example.com', 'password' => 'password']);
+        $tunai = $user->dompet()->where('nama', 'Tunai')->first();
+
+        $user->pengeluaran()->create([
+            'dompet_id' => $tunai->id,
+            'tipe' => 'keluar',
+            'item' => 'Ayam geprek sambal matah',
+            'nominal' => 22000,
+            'kategori' => KategoriPengeluaran::Makanan->value,
+            'tanggal' => now()->format('Y-m-d'),
+        ]);
+
+        $user->pengeluaran()->create([
+            'dompet_id' => $tunai->id,
+            'tipe' => 'keluar',
+            'item' => 'Bensin motor',
+            'nominal' => 30000,
+            'kategori' => KategoriPengeluaran::JajanKopi->value,
+            'tanggal' => now()->format('Y-m-d'),
+        ]);
+
+        $this->actingAs($user);
+
+        $csvRes = $this->get('/pengeluaran/ekspor-csv?periode=bulan_ini&kategori=makanan');
+        $csvRes->assertOk();
+        $csvContent = $csvRes->streamedContent();
+        $this->assertStringContainsString('Ayam geprek sambal matah', $csvContent);
+        $this->assertStringNotContainsString('Bensin motor', $csvContent);
+
+        $printRes = $this->get('/pengeluaran/laporan?periode=bulan_ini&kategori=makanan');
+        $printRes->assertOk()
+            ->assertSee('Laporan Keuangan — KantongKu')
+            ->assertSee('Ayam geprek sambal matah')
+            ->assertDontSee('Bensin motor');
     }
 }
