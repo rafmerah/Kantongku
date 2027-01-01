@@ -58,12 +58,12 @@ class ExpenseChatController extends Controller
 
         if ($namaDompet !== null && trim($namaDompet) !== '') {
             $needle = mb_strtolower(trim($namaDompet));
-            $exact = $dompets->first(fn (Dompet $d) => mb_strtolower($d->nama) === $needle);
+            $exact = $dompets->first(fn(Dompet $d) => mb_strtolower($d->nama) === $needle);
             if ($exact) {
                 return $exact->id;
             }
 
-            $partial = $dompets->first(fn (Dompet $d) => str_contains(mb_strtolower($d->nama), $needle) || str_contains($needle, mb_strtolower($d->nama)));
+            $partial = $dompets->first(fn(Dompet $d) => str_contains(mb_strtolower($d->nama), $needle) || str_contains($needle, mb_strtolower($d->nama)));
             if ($partial) {
                 return $partial->id;
             }
@@ -89,7 +89,7 @@ class ExpenseChatController extends Controller
     {
         $user = $request->user();
         $user->ensureDefaultWallets();
-
+        \App\Models\TransaksiRutin::prosesJatuhTempoUntukUser($user->id);
         $pengeluaran = $user->pengeluaran()
             ->with(['dompet', 'dompetTujuan'])
             ->orderByDesc('tanggal')
@@ -99,7 +99,7 @@ class ExpenseChatController extends Controller
         $summary = $this->summaryPayload($user);
 
         return view('kantongku', [
-            'pengeluaranData' => $pengeluaran->map(fn (Pengeluaran $row) => $this->formatItem($row))->values(),
+            'pengeluaranData' => $pengeluaran->map(fn(Pengeluaran $row) => $this->formatItem($row))->values(),
             'anggaranData' => Anggaran::untukTampilan($user->id),
             'dompetData' => $summary['dompetData'],
             'saldoTotal' => $summary['saldoTotal'],
@@ -169,7 +169,7 @@ class ExpenseChatController extends Controller
 
         $transaksi = collect($hasil['transaksi']);
 
-        $disimpan = DB::transaction(fn () => $transaksi
+        $disimpan = DB::transaction(fn() => $transaksi
             ->whereNotNull('nominal')
             ->map(function ($t) use ($user, $today) {
                 $tipe = $t['tipe'] ?? 'keluar';
@@ -178,7 +178,7 @@ class ExpenseChatController extends Controller
 
                 if ($tipe === 'transfer') {
                     $dompetTujuanId = $this->resolveDompetId($user, $t['dompet_tujuan'] ?? null, false);
-                    if (! $dompetTujuanId || $dompetTujuanId === $dompetId) {
+                    if (!$dompetTujuanId || $dompetTujuanId === $dompetId) {
                         $alternatif = $user->dompet()->where('id', '!=', $dompetId)->orderBy('id')->value('id');
                         if ($alternatif) {
                             $dompetTujuanId = $alternatif;
@@ -338,7 +338,7 @@ class ExpenseChatController extends Controller
             return response()->json(['message' => 'Tidak ada data yang diubah.'], 422);
         }
 
-        if (! $isTransfer) {
+        if (!$isTransfer) {
             $data['dompet_tujuan_id'] = null;
         }
 

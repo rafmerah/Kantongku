@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>KantongKu — Catat & Analisis Keuangan</title>
     <style>
         /* ==========================================================
@@ -109,6 +110,19 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        /* === RESPONSIVE MOBILE & TABLET === */
+       html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        img,
+        svg,
+        canvas {
+            max-width: 100%;
+        }
+
         button,
         input,
         select {
@@ -163,7 +177,7 @@
             position: sticky;
             top: 0;
             z-index: 30;
-            height: 56px;
+            min-height: 56px;
             background: var(--bg);
             border-bottom: 1px solid var(--border);
         }
@@ -174,7 +188,7 @@
             justify-content: space-between;
             gap: 16px;
             max-width: 1200px;
-            height: 100%;
+            min-height: 56px;
             margin: 0 auto;
             padding: 0 24px;
         }
@@ -302,6 +316,286 @@
             flex: none;
         }
 
+        /* ==========================================================
+           Transaksi Rutin & Responsive Mobile
+           ========================================================== */
+           /* === FIX FORM TRANSAKSI RUTIN & DARK MODE === */
+        .rutin-card {
+            box-sizing: border-box !important;
+            width: auto !important;
+            margin: 16px 20px !important;
+            padding: 16px !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 10px !important;
+            background: var(--bg) !important;
+            overflow: hidden;
+        }
+
+        .rutin-form {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin-bottom: 12px !important;
+        }
+
+        .rutin-form input[name="item"] {
+            grid-column: span 2;
+        }
+
+        .rutin-form button[type="submit"] {
+            grid-column: 1 / -1;
+            width: 100%;
+            height: 36px;
+        }
+
+        .rutin-form input,
+        .rutin-form select {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 36px !important;
+            padding: 0 10px !important;
+            border: 1px solid var(--border-strong) !important;
+            border-radius: 6px !important;
+            background-color: var(--surface) !important;
+            color: var(--ink) !important;
+            font-size: 13px !important;
+        }
+
+        .rutin-form select option {
+            background-color: var(--surface);
+            color: var(--ink);
+        }
+
+        @media (max-width: 560px) {
+            .rutin-card {
+                margin: 12px !important;
+                padding: 12px !important;
+            }
+
+            .rutin-form {
+                grid-template-columns: 1fr !important;
+            }
+
+            .rutin-form input[name="item"],
+            .rutin-form button[type="submit"] {
+                grid-column: auto !important;
+            }
+
+            .rutin-form input,
+            .rutin-form select {
+                font-size: 16px !important;
+            }
+        }
+        .rutin-card {
+            box-sizing: border-box;
+            margin: 16px 20px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .rutin-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .rutin-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rutin-meta {
+            font-size: 12px;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .rutin-form {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .rutin-form input,
+        .rutin-form select {
+            width: 100%;
+            min-width: 0;
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--surface);
+            font-size: 12.5px;
+        }
+
+        .rutin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rutin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            font-size: 13px;
+        }
+
+        .rutin-item > div {
+            min-width: 0;
+        }
+
+        .rutin-item.paused {
+            opacity: 0.55;
+        }
+
+        .rutin-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: none;
+        }
+
+        @media (max-width: 860px) {
+            .topbar-inner {
+                flex-wrap: wrap;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .shell {
+                padding: 12px 12px 36px;
+            }
+
+            .grid {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .side {
+                position: static;
+                width: 100%;
+                max-height: none;
+                overflow: visible;
+            }
+
+            .main-col {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 560px) {
+            input[type="text"],
+            input[type="number"],
+            input[type="date"],
+            input[type="search"],
+            select {
+                font-size: 16px !important;
+            }
+
+            .bar,
+            .bar-plain {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            .bar .hint {
+                display: none !important;
+            }
+
+            .bar input[type="text"] {
+                flex: 1 1 0 !important;
+                min-width: 0 !important;
+            }
+
+            .bar button[type="submit"] {
+                width: 100% !important;
+            }
+
+            .manual,
+            .manual-row2,
+            .modal-row-2 {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+
+            .manual-row2 button[type="submit"] {
+                width: 100% !important;
+            }
+
+            .rutin-card {
+                margin: 12px;
+                padding: 12px;
+            }
+
+            .rutin-form {
+                grid-template-columns: 1fr;
+            }
+
+            .rutin-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .rutin-right {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .toolbar {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            .filter-select,
+            .search-wrap {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            table {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .modal {
+                width: calc(100vw - 24px) !important;
+                max-width: calc(100vw - 24px) !important;
+                max-height: 88vh;
+                overflow-y: auto;
+                padding: 16px !important;
+            }
+        }
         /* ==========================================================
            Summary panel
            ========================================================== */
@@ -2025,6 +2319,88 @@
                 padding-left: 8px;
             }
         }
+
+        .rutin-card {
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid var(--border, #E5E1D8);
+            border-radius: 10px;
+            background: var(--surface, #FFFFFF);
+        }
+
+        .rutin-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .rutin-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rutin-form {
+            display: grid;
+            grid-template-columns: 95px 1.4fr 110px 120px 120px 110px 125px auto;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .rutin-form input,
+        .rutin-form select {
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid var(--border, #D0C9BC);
+            border-radius: 6px;
+            background: var(--bg, #FAF9F6);
+            color: var(--text, #1C1B18);
+            font: inherit;
+            font-size: 12.5px;
+        }
+
+        .rutin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rutin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid var(--border, #E5E1D8);
+            border-radius: 8px;
+            background: var(--bg, #FAF9F6);
+            font-size: 12.5px;
+        }
+
+        .rutin-item.paused {
+            opacity: 0.58;
+        }
+
+        .rutin-meta {
+            color: var(--muted, #6E6A60);
+            font-size: 11.5px;
+            margin-top: 2px;
+        }
+
+        .rutin-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: none;
+        }
+
+        @media (max-width: 960px) {
+            .rutin-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2136,7 +2512,7 @@
                     </details>
                 </section>
             </div>
-
+           
             <!-- Composer + riwayat -->
             <div class="main-col panel">
 
@@ -2302,6 +2678,47 @@
                         <p>AI belum menemukan nominalnya. Isi dulu supaya bisa disimpan.</p>
                         <div id="confirmList"></div>
                     </div>
+                    </section>
+
+                <section class="rutin-card" aria-label="Jadwal Transaksi Rutin">
+                    <div class="rutin-head">
+                        <div>
+                            <h3 class="rutin-title">Transaksi Rutin &amp; Jadwal Otomatis</h3>
+                            <div class="rutin-meta">Otomatis dicatat saat jatuh tempo (kos, kuota, uang saku)</div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="toggleRutinFormBtn">+ Jadwal Baru</button>
+                    </div>
+
+                    <form id="rutinForm" class="rutin-form" style="display: none;">
+                        <select name="tipe" aria-label="Tipe transaksi rutin">
+                            <option value="keluar">Keluar</option>
+                            <option value="masuk">Masuk</option>
+                        </select>
+                        <input type="text" name="item" placeholder="Nama jadwal (mis. Bayar kos)" required maxlength="120">
+                        <input type="number" name="nominal" placeholder="Nominal" required min="1">
+                        <select name="kategori" aria-label="Kategori">
+                            @foreach(\App\Enums\KategoriPengeluaran::cases() as $kat)
+                                <option value="{{ $kat->value }}">{{ ucfirst(str_replace('_', ' ', $kat->value)) }}</option>
+                            @endforeach
+                        </select>
+                        <select name="dompet_id" aria-label="Dompet">
+                            @foreach($dompetData ?? [] as $d)
+                                <option value="{{ $d['id'] }}">{{ $d['nama'] }}</option>
+                            @endforeach
+                        </select>
+                        <select name="frekuensi" aria-label="Frekuensi">
+                            <option value="bulanan" selected>Bulanan</option>
+                            <option value="mingguan">Mingguan</option>
+                            <option value="harian">Harian</option>
+                        </select>
+                        <input type="date" name="tanggal_mulai" value="{{ now()->format('Y-m-d') }}" required>
+                        <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                    </form>
+
+                    <div class="rutin-list" id="rutinList">
+                        <div class="rutin-meta">Memuat jadwal rutin...</div>
+                    </div>
+                </section>
                 </section>
 
                 <section aria-label="Riwayat transaksi">
@@ -4183,6 +4600,99 @@
             }, 5000);
 
             /* ---------- Init ---------- */
+            const rutinForm = document.getElementById('rutinForm');
+            const rutinList = document.getElementById('rutinList');
+            const csrfTokenRutin = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+            document.getElementById('toggleRutinFormBtn')?.addEventListener('click', () => {
+                rutinForm.style.display = rutinForm.style.display === 'none' ? 'grid' : 'none';
+            });
+
+            function renderRutinList(items) {
+                if (!items || items.length === 0) {
+                    rutinList.innerHTML = '<div class="rutin-meta">Belum ada jadwal rutin. Klik "+ Jadwal Baru" untuk menambahkan.</div>';
+                    return;
+                }
+                rutinList.innerHTML = items.map(r => {
+                    const tanda = r.tipe === 'masuk' ? '+' : '-';
+                    const nom = Number(r.nominal).toLocaleString('id-ID');
+                    const statusText = r.aktif ? `Berikutnya: ${r.tanggal_label}` : 'Dijeda';
+                    return `
+                <div class="rutin-item ${r.aktif ? '' : 'paused'}">
+                    <div>
+                        <strong>${r.item}</strong> · <span>${tanda}Rp ${nom}</span>
+                        <div class="rutin-meta">${r.frekuensi.toUpperCase()} · ${r.dompet_nama} · ${r.kategori.replace('_', ' ')} · ${statusText}</div>
+                    </div>
+                    <div class="rutin-right">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRutin(${r.id})">${r.aktif ? 'Jeda' : 'Aktifkan'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="hapusRutin(${r.id})">Hapus</button>
+                    </div>
+                </div>
+            `;
+                }).join('');
+            }
+
+            async function loadRutin() {
+                if (!rutinList) return;
+                const res = await fetch('/transaksi-rutin', { headers: { 'Accept': 'application/json' } });
+                if (res.ok) {
+                    const data = await res.json();
+                    renderRutinList(data.rutin);
+                }
+            }
+
+            rutinForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fd = new FormData(rutinForm);
+                const payload = Object.fromEntries(fd.entries());
+                const res = await fetch('/transaksi-rutin', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfTokenRutin,
+                    },
+                    body: JSON.stringify(payload),
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    rutinForm.reset();
+                    rutinForm.style.display = 'none';
+                    if (data.autoGenerated > 0) {
+                        window.location.reload();
+                        return;
+                    }
+                    renderRutinList(data.rutin);
+                }
+            });
+
+            window.toggleRutin = async function (id) {
+                const res = await fetch(`/transaksi-rutin/${id}/toggle`, {
+                    method: 'PATCH',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfTokenRutin },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.autoGenerated > 0) {
+                        window.location.reload();
+                        return;
+                    }
+                    renderRutinList(data.rutin);
+                }
+            };
+
+            window.hapusRutin = async function (id) {
+                const res = await fetch(`/transaksi-rutin/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfTokenRutin },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    renderRutinList(data.rutin);
+                }
+            };
+
+            loadRutin();
 
             populateKategoriSelect(manualKategori);
             populateKategoriSelect(editKategori);

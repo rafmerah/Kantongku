@@ -53,7 +53,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pengeluaran::class);
     }
-
+    public function transaksiRutin(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TransaksiRutin::class);
+    }
     public function anggaran(): HasMany
     {
         return $this->hasMany(Anggaran::class);

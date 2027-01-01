@@ -7,11 +7,17 @@ use App\Http\Controllers\ExpenseChatController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\TransaksiRutinController;
+
 
 require __DIR__ . '/auth.php';
 
 // KantongKu (Dilindungi autentikasi per pengguna)
 Route::middleware('auth')->group(function () {
+    Route::get('/transaksi-rutin', [TransaksiRutinController::class, 'index'])->name('transaksi-rutin.index');
+    Route::post('/transaksi-rutin', [TransaksiRutinController::class, 'store'])->name('transaksi-rutin.store');
+    Route::patch('/transaksi-rutin/{transaksiRutin}/toggle', [TransaksiRutinController::class, 'toggle'])->name('transaksi-rutin.toggle');
+    Route::delete('/transaksi-rutin/{transaksiRutin}', [TransaksiRutinController::class, 'destroy'])->name('transaksi-rutin.destroy');
     Route::get('/', [ExpenseChatController::class, 'index'])->name('kantongku');
     Route::get('/kantongku', [ExpenseChatController::class, 'index']);
 Route::get('/pengeluaran/ekspor-csv', [LaporanController::class, 'exportCsv'])->name('pengeluaran.ekspor-csv');
